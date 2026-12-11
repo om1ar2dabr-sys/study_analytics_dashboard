@@ -155,17 +155,25 @@ class StudyAnalyticsStore extends ChangeNotifier {
       _metrics = _defaultMetrics();
       return;
     }
-    try {
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      final parsed = decoded
-          .whereType>()
-          .map(StudySubjectMetric.fromJson)
-          .toList();
+        try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        _metrics = _defaultMetrics();
+        return;
+      }
+      final parsed = <StudySubjectMetric>[];
+      for (final item in decoded) {
+        if (item is Map) {
+          parsed.add(
+            StudySubjectMetric.fromJson(Map<String, dynamic>.from(item)),
+          );
+        }
+      }
       _metrics = parsed.isEmpty ? _defaultMetrics() : parsed;
     } catch (_) {
       _metrics = _defaultMetrics();
     }
-  }
+
 
   Future<void> _saveLocalMetrics() async {
     final encoded = jsonEncode(_metrics.map((e) => e.toJson()).toList());
