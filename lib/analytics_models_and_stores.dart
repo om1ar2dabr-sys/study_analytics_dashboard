@@ -30,11 +30,6 @@ class StudySubjectMetric {
     required this.lastStudiedAt,
   });
 
-  double get goalProgress {
-    if (dailyGoalMinutes <= 0) return 0;
-    return (minutesStudied / dailyGoalMinutes).clamp(0.0, 1.5);
-  }
-
   StudySubjectMetric copyWith({
     String? id,
     String? subjectName,
@@ -74,8 +69,8 @@ class StudySubjectMetric {
     final parsedDate = DateTime.tryParse(json['last_studied_at']?.toString() ?? '');
     return StudySubjectMetric(
       id: json['id']?.toString() ?? '',
-      subjectName: json['subject_name']?.toString() ?? 'مادة دراسية',
-      category: json['category']?.toString() ?? 'عام',
+      subjectName: json['subject_name']?.toString() ?? '',
+      category: json['category']?.toString() ?? '',
       minutesStudied: (json['minutes_studied'] as num?)?.toInt() ?? 0,
       dailyGoalMinutes: (json['daily_goal_minutes'] as num?)?.toInt() ?? 60,
       completedSessions: (json['completed_sessions'] as num?)?.toInt() ?? 0,
@@ -155,7 +150,7 @@ class StudyAnalyticsStore extends ChangeNotifier {
       _metrics = _defaultMetrics();
       return;
     }
-        try {
+    try {
       final decoded = jsonDecode(raw);
       if (decoded is! List) {
         _metrics = _defaultMetrics();
@@ -173,10 +168,10 @@ class StudyAnalyticsStore extends ChangeNotifier {
     } catch (_) {
       _metrics = _defaultMetrics();
     }
-
+  }
 
   Future<void> _saveLocalMetrics() async {
-    final encoded = jsonEncode(_metrics.map((e) => e.toJson()).toList());
+    final encoded = jsonEncode(_metrics.map((m) => m.toJson()).toList());
     await _prefs.setString(_storageKey, encoded);
   }
 
@@ -217,7 +212,7 @@ class StudyAnalyticsStore extends ChangeNotifier {
   Future<void> syncWithSupabase() async {
     final client = _supabase;
     if (client == null) {
-      _lastSyncMessage = 'تم الحفظ محلياً (لم يتم ربط Supabase بعد)';
+      _lastSyncMessage = 'تم الحفظ محلياً (لم يتم ربط قاعدة البيانات)';
       notifyListeners();
       return;
     }
@@ -229,9 +224,12 @@ class StudyAnalyticsStore extends ChangeNotifier {
     try {
       final rows = _metrics.map((m) => m.toJson()).toList();
       await client.from('study_metrics').upsert(rows);
-      _lastSyncMessage = 'تمت المزامنة بنجاح مع Supabase';
+      _lastSyncMessage = 'تمت المزامنة بنجاح';
     } catch (e) {
-      _lastSyncMessage = 'تعذرت المزامنة السحابية، البيانات محفوظة محلياً';
+      if (kDebugMode) {
+        debugPrint('Supabase sync error: $e');
+      }
+      _lastSyncMessage = 'تعذرت المزامنة، البيانات محفوظة محلياً';
     } finally {
       _isSyncing = false;
       notifyListeners();
