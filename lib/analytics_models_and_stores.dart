@@ -64,6 +64,10 @@ class StudySubjectMetric {
       'last_studied_at': lastStudiedAt.toIso8601String(),
     };
   }
+  double get goalProgress {
+    if (dailyGoalMinutes <= 0) return 0.0;
+    return minutesStudied / dailyGoalMinutes;
+  }
 
   factory StudySubjectMetric.fromJson(Map<String, dynamic> json) {
     final parsedDate = DateTime.tryParse(json['last_studied_at']?.toString() ?? '');
