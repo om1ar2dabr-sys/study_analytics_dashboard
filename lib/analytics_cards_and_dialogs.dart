@@ -99,7 +99,8 @@ class SubjectMetricCard extends StatelessWidget {
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: scheme.outlineVariant.            side: BorderSide(color: scheme.outlineVariant.withOpacity(0.6)),
+                    side: BorderSide(color: scheme.outlineVariant.withOpacity(0.6)),
+
 ,
       
       child: Padding(
