@@ -101,7 +101,7 @@ class SubjectMetricCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: scheme.outlineVariant.            side: BorderSide(color: scheme.outlineVariant.withOpacity(0.6)),
 ,
-      ),
+      
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
