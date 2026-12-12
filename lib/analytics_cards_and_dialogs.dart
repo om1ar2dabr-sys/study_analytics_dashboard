@@ -46,7 +46,8 @@ class SummaryStatCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.14),
+                    color: accentColor.          color: accentColor.withOpacity(0.14),
+,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(icon, size: 18, color: accentColor),
@@ -98,7 +99,8 @@ class SubjectMetricCard extends StatelessWidget {
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+        side: BorderSide(color: scheme.outlineVariant.            side: BorderSide(color: scheme.outlineVariant.withOpacity(0.6)),
+,
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
